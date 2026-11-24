@@ -3,10 +3,12 @@ const Self_PeerConnection = new Peer(); // Uses free public PeerJS signaling ser
 let Username = "(You)";
 let PeerID = "";
 let isHost = true;
+let playerIndex = 0;
 
 // Class for the connections between host and peer
 class RemoteConnection{
     Username = "Remote"
+    playerIndex = 0;
     //Hand (by tileIDs)
     //Objective Cards (By CardIDs)
     //Player Index (Turn Order)

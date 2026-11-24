@@ -265,11 +265,11 @@ function updateDeckIndicator(){
     deckIndicator.innerText = "Remaining Tiles: "+tileDeck.length;
 }
 function updateTurnIndicator(){
-    if(names[turnPlayer].value != ""){
-        turnIndicator.innerText = names[turnPlayer].value+"'s turn";
-    }else{
+    // if(names[turnPlayer].value != ""){
+        // turnIndicator.innerText = names[turnPlayer].value+"'s turn";
+    // }else{
         turnIndicator.innerText = "Player "+(turnPlayer+1)+"'s turn";
-    }
+    // }
 }
 function updateBoardIndicator(){
     boardIndicator.innerText = tilesPlaced+" tiles Placed";
@@ -303,7 +303,7 @@ function onClickHand(event){
 
     //grab the hand that was clicked on
     var canvas = event.target;
-    var index = canvas.number;
+    var index = 0;
 
     // //find the click
     // var clickX = event.offsetX;
@@ -316,12 +316,12 @@ function onClickHand(event){
     var tileY = Math.floor(scaledClick[1] / squareSize);
 
     //check1: if we click a previously hilighted tile, cancel the hilight
-    if(hands[index].highlightX == tileX && hands[index].highlightY == tileY){
-        hands[index].unhilight();
+    if(hands[playerIndex].highlightX == tileX && hands[playerIndex].highlightY == tileY){
+        hands[playerIndex].unhilight();
     }else{
         //otherwise, hilight that tile
-        hands[index].hilight(tileX, tileY);
-        var tile = hands[index].getTileHilighted();
+        hands[playerIndex].hilight(tileX, tileY);
+        var tile = hands[playerIndex].getTileHilighted();
         if(tile){
             document.getElementById("tileImg").src = tile.fullImgPath;
         }
@@ -334,7 +334,7 @@ function onClickHand(event){
         
 
     //then, redraw the hand, so we see the hilight, unhilight, or placed tile
-    hands[index].draw(event.target);
+    hands[playerIndex].draw(event.target);
 }
 function onClickBoard(event){
     // var clickX = event.offsetX;
@@ -414,9 +414,9 @@ function placeTile(hand){
 
     //then redraw both board and hand
     // hand.draw(handCanvas);
-    for(var i=0;i<hands.length;i++){
-        hands[i].draw(handCanvases[i]);
-    }
+    // for(var i=0;i<hands.length;i++){
+    hands[playerIndex].draw(handCanvases[0]);
+    // }
     board.draw(boardCanvas);
     
     passTurn();
@@ -426,12 +426,12 @@ function placeTile(hand){
 function redrawAll(){
     board.draw(boardCanvas);
     for(var i=0;i<hands.length;i++){
-        hands[i].draw(handCanvases[i]);
+        hands[playerIndex].draw(handCanvases[0]);
     }
 }
 
 //game functions
-function setupNewGame(){
+function setupNewGameAsHost(){
     //setup Board and Hand
     board = new Board(7,7);
     board.drawBackground = true;
@@ -460,45 +460,23 @@ function setupNewGame(){
     hands = [];
     handCanvases = [];
     names = [];
-    // for(var i = 0; i < numPlayers; i++){
-    var i = 0;
-    //make the Canvas Element
-    var thisHand = document.createElement("canvas");
-    thisHand.name = "hand" + i;
-    thisHand.id = "hand" + i;
-    thisHand.width = 500; //5 tiles wide
-    thisHand.height = 100; //1 tile tall
-    thisHand.style = "";
-    thisHand.number = i;
-    thisHand.onclick = onClickHand;
+    for(var i = 0; i < numPlayers; i++){
+        var chooseButton = document.createElement("button");
+        chooseButton.innerText = `Join as Player ${i+1}`;
+        chooseButton.addEventListener('click', e => {
+            // document.getElementById("PlayerSelect").append(handCanvases[e.target.value]);
+            playerIndex = e.target.value;
+            hands[playerIndex].draw(handCanvases[0]);
+        });
+        chooseButton.value = i;
+        document.getElementById("PlayerSelect").append(chooseButton);
 
-    //make the player name field
-    var thisPlayersName = document.createElement("Input");
-    thisPlayersName.type="text";
-    thisPlayersName.id = "name";
-    thisPlayersName.addEventListener("change", e => {
-        updateTurnIndicator();
-        changeName();
-    });
-    if(oldNames[i]){
-        thisPlayersName.value = oldNames[i];
+
+        hands[i] = new Board(5, 1);
+        // 
     }
-    names[i] = thisPlayersName;
-
-    var handCombo = document.createElement("div");
-    // handCombo.class = "handCombo";
-    handCombo.id = "handCombo";
-    handCombo.append(thisPlayersName);
-    handCombo.append(thisHand);
-
-    //add it to the main, at the end
-    document.getElementById("hands").append(handCombo);
-
-    //record the canvas, and make the board
-    handCanvases[i] = thisHand;
-    hands[i] = new Board(5, 1);
-    hands[i].draw(thisHand);
-    // }
+    //make the Canvas Element
+    createHand();
 
     //setup the "deck" and the "hand"
     tileDeck = [...tileDict];
@@ -532,7 +510,7 @@ function setupNewGame(){
     //do the inital draw
     board.draw(boardCanvas);
     for(var i=0;i<hands.length;i++){
-        hands[i].draw(handCanvases[i]);
+        hands[playerIndex].draw(handCanvases[0]);
     }
 
     //set up the variables to display to the player
@@ -552,13 +530,79 @@ function setupNewGame(){
     // board.setTile(tileDict[8], 5, 6);
     // board.setTile(tileDict[12], 4, 6);
 }
+function setupNewGameAsGuest(){
+    //setup Board and Hand
+    board = new Board(7,7);
+    board.drawBackground = true;
+    //hand = new Board(5,1);
+
+    //get Canvases for drawing purposes
+    boardCanvas = document.getElementById("board");
+    boardCanvas.onclick = onClickBoard;
+
+    createHand();
+
+    //setup the "board"
+    // board.setTile(new Tile("Fountain", "Starting Position",true, true, true, true), 3, 3);
+    board.setTile(new BlankTile(), 3, 3);
+
+    //do the inital draw
+    board.draw(boardCanvas);
+    for(var i=0;i<hands.length;i++){
+        hands[playerIndex].draw(handCanvases[0]);
+    }
+
+    updateTurnIndicator();
+    updateDeckIndicator();
+    updateBoardIndicator();
+    updateScoreIndicator(0);
+}
+function createHand(){
+    var thisHand = document.createElement("canvas");
+    thisHand.name = "hand";
+    thisHand.id = "hand";
+    thisHand.width = 500; //5 tiles wide
+    thisHand.height = 100; //1 tile tall
+    thisHand.style = "";
+    // thisHand.number = i;
+    thisHand.onclick = onClickHand;
+
+    //make the player name field
+    var thisPlayersName = document.createElement("Input");
+    thisPlayersName.type="text";
+    thisPlayersName.id = "name";
+    thisPlayersName.addEventListener("change", e => {
+        updateTurnIndicator();
+        changeName();
+    });
+    // if(oldNames[i]){
+    //     thisPlayersName.value = oldNames[i];
+    // }
+    // names[i] = thisPlayersName;
+
+    var handCombo = document.createElement("div");
+    // handCombo.class = "handCombo";
+    handCombo.id = "handCombo";
+    handCombo.append(thisPlayersName);
+    handCombo.append(thisHand);
+
+    //add it to the main, at the end
+    document.getElementById("PlayerSelect").append(handCombo);
+
+    //record the canvas, and make the board
+    handCanvases[0] = thisHand;
+    // hands[0] = new Board(5, 1);
+    // hands[0].draw(thisHand);
+    
+}
 function passTurn(){
     if(turnPlayer != -1){
-        handCanvases[turnPlayer].style = "border: 1px solid #000000; margin: 1em;";
+        handCanvases[0].style = "border: 1px solid #000000; margin: 1em;";
     }
     turnPlayer++;
     if(turnPlayer>=numPlayers) turnPlayer = 0;
-    handCanvases[turnPlayer].style = "border: 1em solid #FF0000; margin: 1px;";
+    if(turnPlayer == playerIndex)
+        handCanvases[0].style = "border: 1em solid #FF0000; margin: 1px;";
     updateTurnIndicator();
 }
 
@@ -579,9 +623,9 @@ function main(){
     // setupNewGame();
 
     //element hooks: for the Buttons
-    document.getElementById("2Game").onclick = (e => {numPlayers = 2; setupNewGame()});
-    document.getElementById("3Game").onclick = (e => {numPlayers = 3; setupNewGame()});
-    document.getElementById("4Game").onclick = (e => {numPlayers = 4; setupNewGame()});
+    document.getElementById("2Game").onclick = (e => {numPlayers = 2; setupNewGameAsHost()});
+    document.getElementById("3Game").onclick = (e => {numPlayers = 3; setupNewGameAsHost()});
+    document.getElementById("4Game").onclick = (e => {numPlayers = 4; setupNewGameAsHost()});
 
     document.getElementById("resetObjectiveCards").onclick = (e => {
         for(var i=0;i<objectiveDict.length;i++) {
@@ -607,7 +651,7 @@ function main(){
     //draw everything for the first time
     board.draw(boardCanvas);
     for(var i=0;i<hands.length;i++){
-        hands[i].draw(handCanvases[i]);
+        hands[playerIndex].draw(handCanvases[0]);
     }
     // hand.draw(handCanvas);
 }
