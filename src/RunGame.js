@@ -460,40 +460,45 @@ function setupNewGame(){
     hands = [];
     handCanvases = [];
     names = [];
-    for(var i = 0; i < numPlayers; i++){
-        //make the Canvas Element
-        var thisHand = document.createElement("canvas");
-        thisHand.name = "hand" + i;
-        thisHand.id = "hand" + i;
-        thisHand.width = 500; //5 tiles wide
-        thisHand.height = 100; //1 tile tall
-        thisHand.style = "";
-        thisHand.number = i;
-        thisHand.onclick = onClickHand;
+    // for(var i = 0; i < numPlayers; i++){
+    var i = 0;
+    //make the Canvas Element
+    var thisHand = document.createElement("canvas");
+    thisHand.name = "hand" + i;
+    thisHand.id = "hand" + i;
+    thisHand.width = 500; //5 tiles wide
+    thisHand.height = 100; //1 tile tall
+    thisHand.style = "";
+    thisHand.number = i;
+    thisHand.onclick = onClickHand;
 
-        //make the player name field
-        var thisPlayersName = document.createElement("Input");
-        thisPlayersName.type="text";
-        thisPlayersName.addEventListener("change", e => updateTurnIndicator());
-        if(oldNames[i]){
-            thisPlayersName.value = oldNames[i];
-        }
-        names[i] = thisPlayersName;
-
-        var handCombo = document.createElement("div");
-        // handCombo.class = "handCombo";
-        handCombo.id = "handCombo";
-        handCombo.append(thisPlayersName);
-        handCombo.append(thisHand);
-
-        //add it to the main, at the end
-        document.getElementById("hands").append(handCombo);
-
-        //record the canvas, and make the board
-        handCanvases[i] = thisHand;
-        hands[i] = new Board(5, 1);
-        hands[i].draw(thisHand);
+    //make the player name field
+    var thisPlayersName = document.createElement("Input");
+    thisPlayersName.type="text";
+    thisPlayersName.id = "name";
+    thisPlayersName.addEventListener("change", e => {
+        updateTurnIndicator();
+        changeName();
+    });
+    if(oldNames[i]){
+        thisPlayersName.value = oldNames[i];
     }
+    names[i] = thisPlayersName;
+
+    var handCombo = document.createElement("div");
+    // handCombo.class = "handCombo";
+    handCombo.id = "handCombo";
+    handCombo.append(thisPlayersName);
+    handCombo.append(thisHand);
+
+    //add it to the main, at the end
+    document.getElementById("hands").append(handCombo);
+
+    //record the canvas, and make the board
+    handCanvases[i] = thisHand;
+    hands[i] = new Board(5, 1);
+    hands[i].draw(thisHand);
+    // }
 
     //setup the "deck" and the "hand"
     tileDeck = [...tileDict];
@@ -571,7 +576,7 @@ function main(){
 
     boardImage = loadImage("./assets/BoardBackground2.png", 0);
     //setup a fresh gamestate
-    setupNewGame();
+    // setupNewGame();
 
     //element hooks: for the Buttons
     document.getElementById("2Game").onclick = (e => {numPlayers = 2; setupNewGame()});

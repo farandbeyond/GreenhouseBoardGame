@@ -37,6 +37,18 @@
                     <p id="deckIndicator">X Tiles Unseen</p>
                 </div>
             </div>
+            <div id="modal-controls" class="control-group">
+                <div id="Hosting">
+                    <button onclick="toggleHosting()">Click to Join Hosted Lobby</button>
+                    <p>Your (Host) ID: <strong id="my-id">Generating...</strong></p>
+                </div>
+                <div id="Connecting">
+                    <button onclick="toggleHosting()">Click to Host Lobby Instead</button>
+                    <input type="text" id="peer-id" placeholder="Enter remote Peer ID" />
+                    <button onclick="connectToPeer()">Connect</button>
+                </div>
+                <div id="connectedUsers"></div>
+            </div>
         </div>
         <main id="main">
             <div class="board-holder" id="board-holder">
@@ -106,9 +118,11 @@
         </div>
     </body>
     <footer>
-        <script src="src/Board.js"></script>
-        <script src="src/Tile.js"></script>
-        <script src="src/RunGame.js"></script>
+        <script type="text/javascript" src="src/Board.js"></script>
+        <script type="text/javascript" src="src/Tile.js"></script>
+        <script type="text/javascript" src="node_modules/peerjs/dist/peerjs.js"></script>
+        <script type="text/javascript" src="src/P2P.js"></script>
+        <script type="text/javascript" src="src/RunGame.js"></script>
         <h6> (C) 2026  Connor H, Shayla N, Samuel H, Topsoil Turmoilers @ Georgian College </h6>
     </footer>
 </html>

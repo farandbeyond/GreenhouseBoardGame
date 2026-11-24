@@ -33,8 +33,6 @@ scoreImages["-4"] = s_4;
 
 class Tile{
     // scoreNote;
-    
-
 
     constructor(name, text, brightIcon, dampIcon, darkIcon, dryIcon, imgPath){
         this.name = name;
