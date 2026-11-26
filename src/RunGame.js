@@ -1,14 +1,16 @@
 
 //conversion between tile and canvas
-var squareSize = 100;
-
-//canvas dimensions
-var canvasWidth = 700;
-var canvasHeight = 700;
+var squareSize = 512;
 
 //tile amount(s) on main board
 var tileWidth = 7;
 var tileHeight = 7;
+
+//canvas dimensions
+var canvasWidth = squareSize * tileWidth;
+var canvasHeight = squareSize * tileHeight;
+
+
 
 //dictionaries
 var tileDict = [];
@@ -34,7 +36,9 @@ var tilesPlaced = 0;
 
 var handSize = 5;
 var hands = [];
+var hand;
 var handCanvases = [];
+var handCanvas;
 var names = [];
 
 //global access: player indicators
@@ -316,12 +320,16 @@ function onClickHand(event){
     var tileY = Math.floor(scaledClick[1] / squareSize);
 
     //check1: if we click a previously hilighted tile, cancel the hilight
-    if(hands[playerIndex].highlightX == tileX && hands[playerIndex].highlightY == tileY){
-        hands[playerIndex].unhilight();
+    // if(hands[playerIndex].highlightX == tileX && hands[playerIndex].highlightY == tileY){
+    if(hand.highlightX == tileX && hand.highlightY == tileY){
+        // hands[playerIndex].unhilight();
+        hand.unhilight();
     }else{
         //otherwise, hilight that tile
-        hands[playerIndex].hilight(tileX, tileY);
-        var tile = hands[playerIndex].getTileHilighted();
+        // hands[playerIndex].hilight(tileX, tileY);
+        hand.hilight(tileX, tileY);
+        // var tile = hands[playerIndex].getTileHilighted();
+        var tile = hand.getTileHilighted();
         if(tile){
             document.getElementById("tileImg").src = tile.fullImgPath;
         }
@@ -334,7 +342,8 @@ function onClickHand(event){
         
 
     //then, redraw the hand, so we see the hilight, unhilight, or placed tile
-    hands[playerIndex].draw(event.target);
+    // hands[playerIndex].draw(event.target);
+    hand.draw(event.target);
 }
 function onClickBoard(event){
     // var clickX = event.offsetX;
@@ -379,9 +388,12 @@ function onClickBoard(event){
         // }
         if(board.isHilighted){
             if(board.getTileHilighted() != null && safeMode) return;
-            else hands.forEach(hand => {
-                if(hand.isHilighted) placeTile(hand);
-            });
+            // else hands.forEach(hand => {
+            //     if(hand.isHilighted) placeTile(hand);
+            // });
+            else if(hand.isHilighted){
+                placeTile(hand);
+            }
         }
     }
 
@@ -415,7 +427,8 @@ function placeTile(hand){
     //then redraw both board and hand
     // hand.draw(handCanvas);
     // for(var i=0;i<hands.length;i++){
-    hands[playerIndex].draw(handCanvases[0]);
+    // hands[playerIndex].draw(handCanvases[0]);
+    hand.draw(handCanvas);
     // }
     board.draw(boardCanvas);
     
@@ -425,9 +438,10 @@ function placeTile(hand){
 }
 function redrawAll(){
     board.draw(boardCanvas);
-    for(var i=0;i<hands.length;i++){
-        hands[playerIndex].draw(handCanvases[0]);
-    }
+    // for(var i=0;i<hands.length;i++){
+    //     hands[playerIndex].draw(handCanvases[0]);
+    // }
+    hand.draw(handCanvas);
 }
 
 //game functions
@@ -469,8 +483,7 @@ function setupNewGameAsHost(){
             hands[playerIndex].draw(handCanvases[0]);
         });
         chooseButton.value = i;
-        document.getElementById("PlayerSelect").append(chooseButton);
-
+        document.getElementById("PlayerSelectButtons").append(chooseButton);
 
         hands[i] = new Board(5, 1);
         // 
@@ -509,10 +522,10 @@ function setupNewGameAsHost(){
 
     //do the inital draw
     board.draw(boardCanvas);
-    for(var i=0;i<hands.length;i++){
-        hands[playerIndex].draw(handCanvases[0]);
-    }
-
+    // for(var i=0;i<hands.length;i++){
+    //     hands[playerIndex].draw(handCanvases[0]);
+    // }
+    hand.draw(handCanvas);
     //set up the variables to display to the player
     tilesPlaced = 0;
     turnPlayer = -1;
@@ -548,9 +561,10 @@ function setupNewGameAsGuest(){
 
     //do the inital draw
     board.draw(boardCanvas);
-    for(var i=0;i<hands.length;i++){
-        hands[playerIndex].draw(handCanvases[0]);
-    }
+    // for(var i=0;i<hands.length;i++){
+    //     hands[playerIndex].draw(handCanvases[0]);
+    // }
+    hand.draw(handCanvas);
 
     updateTurnIndicator();
     updateDeckIndicator();
@@ -561,8 +575,8 @@ function createHand(){
     var thisHand = document.createElement("canvas");
     thisHand.name = "hand";
     thisHand.id = "hand";
-    thisHand.width = 500; //5 tiles wide
-    thisHand.height = 100; //1 tile tall
+    thisHand.width = 5 * squareSize; //5 tiles wide
+    thisHand.height = 1 * squareSize; //1 tile tall
     thisHand.style = "";
     // thisHand.number = i;
     thisHand.onclick = onClickHand;
@@ -587,12 +601,16 @@ function createHand(){
     handCombo.append(thisHand);
 
     //add it to the main, at the end
-    document.getElementById("PlayerSelect").append(handCombo);
+    document.getElementById("PlayerSelect").replaceChildren(handCombo);
+    // document.getElementById("PlayerSelect").append(handCombo);
 
     //record the canvas, and make the board
     handCanvases[0] = thisHand;
     // hands[0] = new Board(5, 1);
+    hand = new Board(5,1);
     // hands[0].draw(thisHand);
+    handCanvas = thisHand;
+    hand.draw(handCanvas);
     
 }
 function passTurn(){
@@ -649,13 +667,19 @@ function main(){
     document.getElementById("rulebookButton").onclick = (e => {window.open("assets/Instruction Manual - v2 - Topsoil Turmoil.pdf", "_blank")});
 
     //draw everything for the first time
-    board = new Board(7,7);
+    board = new Board(tileWidth, tileHeight);
     board.drawBackground = true;
+
     boardCanvas = document.getElementById("board");
+    boardCanvas.width = squareSize * tileWidth;
+    boardCanvas.height = squareSize * tileHeight;
+
     board.draw(boardCanvas);
-    for(var i=0;i<hands.length;i++){
-        hands[playerIndex].draw(handCanvases[0]);
-    }
+    // for(var i=0;i<hands.length;i++){
+    //     hands[playerIndex].draw(handCanvases[0]);
+    // }
+    // hand = new Board(5, 1);
+    createHand();
     // hand.draw(handCanvas);
 }
 

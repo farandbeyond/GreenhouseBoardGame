@@ -109,6 +109,7 @@ class Board{
             ctx.strokeStyle = "black";
             ctx.fillStyle = "white";
             //draw in the border of the tile
+            if(!this.drawBackground) ctx.fillRect(x*squareSize, y*squareSize, squareSize, squareSize);
             ctx.strokeRect(x*squareSize, y*squareSize, squareSize, squareSize);
         }else{
             //if the tile has been set

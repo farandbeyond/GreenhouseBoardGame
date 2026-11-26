@@ -95,13 +95,13 @@ main{
     grid-template-columns: 49% 49%;
 }
 #handCombo{
-    display: inline;
+    display: inline-block;
     margin: 5px;
     border: solid black 2px;
 }
 #handCombo input{
-    margin: 2px 0 0 2px;
     display: inline;
+    margin: 2px 0 0 2px;
 }
 #handCombo canvas{
     display: inline;
