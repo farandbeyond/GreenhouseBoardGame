@@ -649,6 +649,9 @@ function main(){
     document.getElementById("rulebookButton").onclick = (e => {window.open("assets/Instruction Manual - v2 - Topsoil Turmoil.pdf", "_blank")});
 
     //draw everything for the first time
+    board = new Board(7,7);
+    board.drawBackground = true;
+    boardCanvas = document.getElementById("board");
     board.draw(boardCanvas);
     for(var i=0;i<hands.length;i++){
         hands[playerIndex].draw(handCanvases[0]);
