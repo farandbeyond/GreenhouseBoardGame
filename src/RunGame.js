@@ -10,17 +10,21 @@ var tileHeight = 7;
 var canvasWidth = squareSize * tileWidth;
 var canvasHeight = squareSize * tileHeight;
 
-
-
 //dictionaries
-var tileDict = [];
 var objectiveDict = [];
+
+//component arrays
+var names = [];
+var chooseButtons = [];
+var activeObjectiveToggles = [];
+//var handCanvases = [];
+
 
 //Decks
 var tileDeck = [];
 var objectiveDeck = [];
 
-var activeObjectiveToggles = [];
+
 
 //control variables
 var safeMode = true;
@@ -30,16 +34,9 @@ var legacyTiles = false;
 var board;
 var boardCanvas;
 
-var turnPlayer = 0;
-var numPlayers = 3;
-var tilesPlaced = 0;
-
 var handSize = 5;
-var hands = [];
 var hand;
-var handCanvases = [];
 var handCanvas;
-var names = [];
 
 //global access: player indicators
 var deckIndicator;
@@ -49,6 +46,55 @@ var scoreIndicator;
 
 //image library
 var boardImage;
+
+// Game State class
+class GameState{
+    turnPlayer = 0;
+    numPlayers = 0;
+    tilesPlaced = 0;
+    score = 0;
+
+    activeObjectiveToggles = [];
+    claimedHandPlayerNames = [];
+}
+class HandSendable{
+    objective1 = "";
+    objective2 = "";
+    tileIDs = [];
+}
+class PlayerState{
+    claimed = false;
+    playerNumber = 0;
+    name = "";
+    hand = null;
+    objective1 = "";
+    objective2 = "";
+
+    createSendable(){
+        var obj = new HandSendable();
+        obj.objective1 = this.objective1;
+        obj.objective2 = this.objective2;
+        obj.tileIDs = [];
+        this.hand.tiles.forEach(element => {
+            obj.tileIDs.push(element.tileIndex);
+        });
+        console.log(obj);
+        return obj;
+    }
+
+    unwrapSendable(obj){
+        this.objective1 = obj.objective1;
+        this.objective2 = obj.objective2;
+        this.hand = new Board(5, 1);
+        for(var i=0; i<obj.tileIDs.length; i++){
+            this.hand.setTile(tileDict[obj.tileIDs[i]], i, 0);
+        }
+    }
+}
+
+var gameState = new GameState();
+var playerStates = [];
+// var playerState;
 
 //helper functions
 function Shuffle(array){
@@ -65,127 +111,6 @@ function Shuffle(array){
     }
 }
 
-//Add entries to the global tile dictionary
-function addTile(tile){
-    tileDict.push(tile);
-}
-function addTiles(tile, rotations){
-    var namesArr = [];
-    for(var i=0;i<rotations;i++){
-        namesArr.push(tile.name);
-    }
-    addTilesNames(tile, rotations, namesArr);
-}
-function addTilesNames(tile, rotations, namesArr){
-    // tile.name = namesArr[0];
-    addTile(tile);
-    for(var i=0;i<rotations;i++){
-        tile = tile.rotated;
-        tile.name = namesArr[i];
-        tile.updateImgPath(tile.imgPath);
-        addTile(tile);
-    }
-}
-function makeTileDictionary(){
-    //Flowers: Zonal
-    var names = [];
-    var desc = "";
-    var folderPath = "";
-    var sun = true;
-    var damp = false;
-    var shade = false;
-    var dry = false;
-
-    names = ["Caladium", "Primrose", "Fern", "Stonecrop"];
-    desc = "Score [Strength] in [Pref]";
-    folderPath = "assets/tile/1_ZoneIntensity/";
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-
-    names = ["Sunflower", "Milkweed", "English Ivy", "Cactus"];
-    desc = "Score [2] in [Strength 2+] [Pref]. Score [-1] everywhere else";
-    folderPath = "assets/tile/2_2Intensity2/";
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-
-    names = ["Rosemary", "Marigold", "Arrowhead", "Sage"];
-    desc = "Score [1] in [Pref]";
-    folderPath = "assets/tile/3_1Anywhere/";
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-
-    names = ["Thyme", "Mint", "Chinese Evergreen", "Dwarf Palm"];
-    desc = "Score [2] in [Pref] if [Location] is *[Strength 1]";
-    folderPath = "assets/tile/4_2InStrength1/";
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-
-    names = ["Latana", "Lily", "Lungwort", "Iris"];
-    desc = "Score [-1] if [Opposite], Score [+1] otherwise";
-    folderPath = "assets/tile/5_1InNotOpposite/";
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-
-    //Non-Flower Zonal
-    names = ["Grow Light", "Sprinkler", "Shadecloth", "Drainage Mat"];
-    desc = "[Device]*[Strength][+1] of [Pref] to [Adjacent]";
-    folderPath = "assets/tile/11_StrengthDevice/";
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-
-    names = ["Sundial", "Birdbath", "Garden Bench", "Birdhouse"];
-    desc = "Decor*Score [1] per [Adjacent][Plant] with same [Pref]";
-    folderPath = "assets/tile/13_PerZonal/";
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-    
-
-    //Flowers: Hybrid Zonal
-    sun = true;
-    damp = true;
-    shade = false;
-    dry = false;
-
-    names = ["Cattail", "Calla Lily", "Succulent", "Yucca"];
-    desc = "Score [Strength] in [Pref]. If [Location] is [Both Pref], Score [3] instead";
-    folderPath = "assets/tile/6_Hybrid3/";
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-    
-    names = ["Forget-me-not", "Orchid", "Hosta", "Lavender"];
-    desc = "Score [2] in [Either] [Pref]";
-    folderPath = "assets/tile/7_Hybrid2Any/";    
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-    
-    //Flowers: Non-Zonal
-    sun = false;
-    damp = false;
-    shade = false;
-    dry = false;
-
-    names = ["Dandelion", "Knotweed", "Hogweed", "Poison Ivy"];
-    desc = "Score [-2]";
-    folderPath = "assets/tile/8_Weeds/";    
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-
-    names = ["Mushroom Cluster"];
-    desc = "Score [+1] per [Adjacent] Mushroom Cluster";
-    folderPath = "assets/tile/9_Mushrooms/";    
-    addTiles(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 5);
-
-    names = ["Lemon Tree", "Orange Tree", "Cherry Tree", "Fig Tree"];
-    desc = "Score [+1] per [Adjacent] [Empty]";
-    folderPath = "assets/tile/10_Trees/";   
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-
-    //Decorations Non-Zonal:  
-    names = ["Gnomer", "Gnomeo", "Gnomura", "Gnomenclature"];
-    desc = "Decor*For each [Adjacent] [Plant] with [Score 2+], Score [+1]";
-    folderPath = "assets/tile/12_PerAdjacentPlant/";   
-    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
-    
-    //Devices:
-    desc = "Device*Score [1] if [Adjacent] to [Fountain]";
-    folderPath = "assets/tile/";   
-    addTiles(new Tile("Dolly", desc, sun, damp, shade, dry, folderPath), 0);
-
-    desc = "Place covering [Flower] tile. This tile counts as [Empty]";
-    folderPath = "assets/tile/";   
-    addTiles(new Tile("Shovel", desc, sun, damp, shade, dry, folderPath), 1);
-    
-}
 function makeObjectiveDictionary(){
     //declare the objective cards (they only need to be strings)
     objectiveDict = [
@@ -272,14 +197,15 @@ function updateTurnIndicator(){
     // if(names[turnPlayer].value != ""){
         // turnIndicator.innerText = names[turnPlayer].value+"'s turn";
     // }else{
-        turnIndicator.innerText = "Player "+(turnPlayer+1)+"'s turn";
+        turnIndicator.innerText = "Player "+(gameState.turnPlayer+1)+"'s turn";
     // }
 }
 function updateBoardIndicator(){
-    boardIndicator.innerText = tilesPlaced+" tiles Placed";
+    boardIndicator.innerText = gameState.tilesPlaced+" tiles Placed";
 }
 function updateScoreIndicator(score){
     scoreIndicator.innerText = `Marked Score: ${score}`;
+    gameState.score = score;
 }
 //functional: onClicks
 function scaleMouseClick(mouseClickX, mouseClickY, canvas){
@@ -303,8 +229,6 @@ function scaleMouseClick(mouseClickX, mouseClickY, canvas){
 }
 
 function onClickHand(event){
-
-
     //grab the hand that was clicked on
     var canvas = event.target;
     var index = 0;
@@ -412,7 +336,7 @@ function placeTile(hand){
 
     //add it to the board
     board.setTileHilighted(tile);
-    tilesPlaced++;
+    gameState.tilesPlaced++;
     
     //unhilight the board
     board.unhilight();
@@ -460,32 +384,49 @@ function setupNewGameAsHost(){
 
     //get a number of hands, equal to the number of selected players
     // console.log(names);
-    var oldNames = [];
-    for(var i=0;i<names.length;i++){
-        // console.log(names[i].value);
-        oldNames[i] = names[i].value;
-    }
-    document.getElementById("hands").replaceChildren();
-    handCanvases.forEach(e => {
-        e.remove();
-    });
-    names.forEach(e => {e.remove();});
+    // var oldNames = [];
+    // for(var i=0;i<names.length;i++){
+    //     // console.log(names[i].value);
+    //     oldNames[i] = names[i].value;
+    // }
+    // document.getElementById("hands").replaceChildren();
+    // handCanvases.forEach(e => {
+    //     e.remove();
+    // });
+    // names.forEach(e => {e.remove();});
 
-    hands = [];
-    handCanvases = [];
-    names = [];
-    for(var i = 0; i < numPlayers; i++){
+    // hands = [];
+    // handCanvases = [];
+    // names = [];
+    for(var i = 0; i < gameState.numPlayers; i++){
         var chooseButton = document.createElement("button");
         chooseButton.innerText = `Join as Player ${i+1}`;
         chooseButton.addEventListener('click', e => {
             // document.getElementById("PlayerSelect").append(handCanvases[e.target.value]);
             playerIndex = e.target.value;
-            hands[playerIndex].draw(handCanvases[0]);
+            playerStates[playerIndex].claimed = true;
+            hand = playerStates[playerIndex].hand;
+            // hand = playerStates[i].hand; //hands[playerIndex];
+            hand.draw(handCanvas);
+            
+            // console.log(e.target);
+            gameState.claimedHandPlayerNames[playerIndex] = Username;
+
+            UpdatePlayerSelectButtons();
+            updateHandCanvas();
+            Host_ProliferateGamestate();
+            // hands[playerIndex].draw(handCanvases[0]);
         });
         chooseButton.value = i;
+        chooseButtons[i] = chooseButton;
         document.getElementById("PlayerSelectButtons").append(chooseButton);
 
-        hands[i] = new Board(5, 1);
+        gameState.claimedHandPlayerNames[i] = "";
+        playerStates[i] = new PlayerState();
+        playerStates[i].playerNumber = i;
+        playerStates[i].hand = new Board(5,1);
+
+
         // 
     }
     //make the Canvas Element
@@ -497,7 +438,7 @@ function setupNewGameAsHost(){
 
     Shuffle(tileDeck);
     for(var i = 0; i<handSize;i++){
-        hands.forEach(hand => hand.setTile(tileDeck.shift(), i, 0));
+        playerStates.forEach(state => state.hand.setTile(tileDeck.shift(), i, 0));
     }
 
     //set up the objective cards
@@ -505,16 +446,26 @@ function setupNewGameAsHost(){
     for(var i = 0; i < objectiveDict.length; i++){
         if(activeObjectiveToggles[i].checked){
             objectiveDeck.push(objectiveDict[i]);
+            gameState.activeObjectiveToggles[i] = true;
+        }else{
+            gameState.activeObjectiveToggles[i] = false;
         }
     }
     Shuffle(objectiveDeck);
-    handCanvases.forEach(canvas => {
-        canvas.title = "Objectives Are: \n"
-        canvas.title += "1 - " + objectiveDeck.pop() + "\n";
-        canvas.title += "2 - " + objectiveDeck.pop() + "\n";
+    // handCanvases.forEach(canvas => {
+    //     canvas.title = "Objectives Are: \n"
+    //     canvas.title += "1 - " + objectiveDeck.pop() + "\n";
+    //     canvas.title += "2 - " + objectiveDeck.pop() + "\n";
 
-        canvas.objectiveText = canvas.title;
-    });
+    //     canvas.objectiveText = canvas.title;
+    // });
+
+    for(var i = 0; i < gameState.numPlayers; i++){
+        playerStates[i].objective1 = objectiveDeck.pop();
+        playerStates[i].objective2 = objectiveDeck.pop();
+    }
+
+    console.log(playerStates);
 
     //setup the "board"
     // board.setTile(new Tile("Fountain", "Starting Position",true, true, true, true), 3, 3);
@@ -525,10 +476,11 @@ function setupNewGameAsHost(){
     // for(var i=0;i<hands.length;i++){
     //     hands[playerIndex].draw(handCanvases[0]);
     // }
+
     hand.draw(handCanvas);
     //set up the variables to display to the player
-    tilesPlaced = 0;
-    turnPlayer = -1;
+    gameState.tilesPlaced = 0;
+    gameState.turnPlayer = -1;
     passTurn();
 
     updateTurnIndicator();
@@ -542,7 +494,29 @@ function setupNewGameAsHost(){
     // board.setTile(tileDict[5], 2, 6);
     // board.setTile(tileDict[8], 5, 6);
     // board.setTile(tileDict[12], 4, 6);
+
+    Host_ProliferateGamestate();
 }
+
+function UpdatePlayerSelectButtons(){
+    document.getElementById("PlayerSelectButtons").replaceChildren();
+    for(var i = 0; i < gameState.numPlayers; i++){
+        var chooseButton = document.createElement("button");
+        if(gameState.claimedHandPlayerNames[i] == ""){
+            chooseButton.innerText = `Join as Player ${i+1}`;
+        }else{
+            chooseButton.innerText = `Claimed by ${gameState.claimedHandPlayerNames[i]}`;
+            chooseButton.disabled = true;
+        }
+        chooseButton.addEventListener('click', e => {
+            console.log("Claiming " + e.target.value);
+            claimPlayerNumber(e.target.value);
+        });
+        chooseButton.value = i;
+        document.getElementById("PlayerSelectButtons").append(chooseButton);
+    }
+}
+
 function setupNewGameAsGuest(){
     //setup Board and Hand
     board = new Board(7,7);
@@ -605,7 +579,7 @@ function createHand(){
     // document.getElementById("PlayerSelect").append(handCombo);
 
     //record the canvas, and make the board
-    handCanvases[0] = thisHand;
+    // handCanvases[0] = thisHand;
     // hands[0] = new Board(5, 1);
     hand = new Board(5,1);
     // hands[0].draw(thisHand);
@@ -614,14 +588,24 @@ function createHand(){
     
 }
 function passTurn(){
-    if(turnPlayer != -1){
-        handCanvases[0].style = "border: 1px solid #000000; margin: 1em;";
+    if(gameState.turnPlayer != -1){
+        // handCanvases[0].style = "border: 1px solid #000000; margin: 1em;";
+        handCanvas.style = "border: 1px solid #000000; margin: 1em;";
     }
-    turnPlayer++;
-    if(turnPlayer>=numPlayers) turnPlayer = 0;
-    if(turnPlayer == playerIndex)
-        handCanvases[0].style = "border: 1em solid #FF0000; margin: 1px;";
+    gameState.turnPlayer++;
+    if(gameState.turnPlayer >= gameState.numPlayers) gameState.turnPlayer = 0;
+    if(gameState.turnPlayer == playerIndex){
+        // handCanvases[0].style = "border: 1em solid #FF0000; margin: 1px;";
+        handCanvas.style = "border: 1em solid #FF0000; margin: 1px;";
+    }
     updateTurnIndicator();
+}
+function updateHandCanvas(){
+    if(gameState.turnPlayer == playerIndex){
+        handCanvas.style = "border: 1em solid #FF0000; margin: 1px;";
+    }else{
+        handCanvas.style = "border: 1px solid #000000; margin: 1em;";
+    }
 }
 
 
@@ -641,28 +625,29 @@ function main(){
     // setupNewGame();
 
     //element hooks: for the Buttons
-    document.getElementById("2Game").onclick = (e => {numPlayers = 2; setupNewGameAsHost()});
-    document.getElementById("3Game").onclick = (e => {numPlayers = 3; setupNewGameAsHost()});
-    document.getElementById("4Game").onclick = (e => {numPlayers = 4; setupNewGameAsHost()});
+    document.getElementById("2Game").onclick = (e => {gameState.numPlayers = 2; setupNewGameAsHost()});
+    document.getElementById("3Game").onclick = (e => {gameState.numPlayers = 3; setupNewGameAsHost()});
+    document.getElementById("4Game").onclick = (e => {gameState.numPlayers = 4; setupNewGameAsHost()});
 
     document.getElementById("resetObjectiveCards").onclick = (e => {
         for(var i=0;i<objectiveDict.length;i++) {
             activeObjectiveToggles[i].checked = true;
+            gameState.activeObjectiveToggles[i] = true;
         }
     });
 
     //...and the checkboxes
     document.getElementById("safeModeCheck").onchange = (e => safeMode = e.target.checked);
     document.getElementById("legacyGraphicsCheck").onchange = (e => {legacyTiles = e.target.checked; redrawAll();});
-    document.getElementById("hideObjectiveCards").onchange = (e => {
-        handCanvases.forEach(canvas => {
-            if(e.target.checked){
-                canvas.title = "";
-            }else{
-                canvas.title = canvas.objectiveText;
-            }
-        });
-    });
+    // document.getElementById("hideObjectiveCards").onchange = (e => {
+    //     handCanvases.forEach(canvas => {
+    //         if(e.target.checked){
+    //             canvas.title = "";
+    //         }else{
+    //             canvas.title = canvas.objectiveText;
+    //         }
+    //     });
+    // });
     // safeMode = document.getElementById("safeModeCheck").checked;
     document.getElementById("rulebookButton").onclick = (e => {window.open("assets/Instruction Manual - v2 - Topsoil Turmoil.pdf", "_blank")});
 

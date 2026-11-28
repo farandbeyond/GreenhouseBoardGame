@@ -19,6 +19,10 @@ class RemoteConnection{
 }
 let PeerConnections = new Map();
 
+function getUsername(peerID){
+    return PeerConnections.get(peerID).Username;
+}
+
 //Set up my Own Connection, to be ready for peers to join
 Self_PeerConnection.on('open', id => {
     document.getElementById('my-id').textContent = id;
@@ -62,6 +66,8 @@ function InitialHandshake(RemoteConnection){
             PeerConnections.forEach((value, id, map) => {
                 Host_ProliferateUsername(id, value.Username);
             });
+        }else{
+            requestGameStateFromHost();
         }
         UpdateConnectedUsers();
     });
@@ -74,6 +80,7 @@ class ResponseData{
 }
 function SetupDataResponse(RemoteConnection){
     RemoteConnection.on('data', data => {
+        console.log(data);
         switch(data.type){
             // case "Message":
             //     addMessageToChat(data.peer, data.content);
@@ -83,6 +90,28 @@ function SetupDataResponse(RemoteConnection){
                 UpdateUserName(data.peer, data.content);
                 if(isHost) Host_ProliferateUsername(data.peer, data.content);
                 break;
+            case "Request":
+                if(isHost) Host_HandleRequest(data);
+                else console.log("A non-host is being requested for data");
+                break;
+            case "GameState":
+                gameState = data.content;
+                readGameState(gameState);
+                console.log(gameState);
+                break;
+            case "HandState":
+                readHandState(data.content);
+                break;
+
+            case "Claim:Seat":
+                gameState.claimedHandPlayerNames[data.content] = getUsername(data.peer);
+                chooseButtons[data.content].disabled = true;
+                chooseButtons[data.content].innerText = `Claimed by ${gameState.claimedHandPlayerNames[data.content]}`;
+                console.log(gameState);
+                sendHandStateTo(data.peer, playerStates[data.content].createSendable());
+                
+                Host_ProliferateGamestate();
+                break;
         }
     });
 }
@@ -90,6 +119,28 @@ function SetupDataResponse(RemoteConnection){
 //Host functions, for relaying data to all connected peers
 function Host_ProliferateUsername(originID, name){
     sendUsername(originID, name);
+}
+
+function Host_ProliferateGamestate(){
+    if(!isHost) return;
+
+    var data = new ResponseData();
+    data.type = "GameState";
+    data.content = gameState;
+    data.peer = PeerID;
+
+    sendData(data);
+}
+
+function Host_HandleRequest(requestData){
+    console.log(requestData);
+    switch(requestData.content){
+        case "GameState":
+            sendGameStateTo(requestData.peer, gameState);
+            break;
+
+
+    }
 }
 
 // Local Functions
@@ -133,17 +184,71 @@ function changeName() {
 }
 
 //Send information to connected Peer
+function requestGameStateFromHost(){
+    if(isHost) return;
+
+    var data = new ResponseData();
+    data.type = "Request";
+    data.content = "GameState";
+    data.peer = PeerID;
+
+    sendData(data);
+}
+
+function claimPlayerNumber(playerNumber){
+    if(isHost) return;
+
+    var data = new ResponseData();
+    data.type = "Claim:Seat";
+    data.content = playerNumber;
+    data.peer = PeerID;
+
+    sendData(data);
+}
+
 function sendUsername(senderID, name){
+    var data = new ResponseData();
+    data.type = "Username";
+    data.content = name;
+    data.peer = senderID;
+
+    sendData(data);
+}
+
+function sendGameStateTo(senderID, gameState){
+    var data = new ResponseData();
+    data.type = "GameState";
+    data.content = gameState;
+    data.peer = PeerID;
+
+    sendDataTo(senderID, data);
+}
+
+function sendHandStateTo(senderID, handState){
+    var data = new ResponseData();
+    data.type = "HandState";
+    data.content = handState;
+    data.peer = PeerID;
+
+    sendDataTo(senderID, data);
+}
+
+
+//send a ResponseData object across the socket connection
+function sendDataTo(peerID, data){
     PeerConnections.forEach((connection, id, map) => {
-        // console.log(connection);
-        if(id != senderID){
+        if(id == peerID){
             if(connection.Peer_Connection && connection.Peer_Connection.open){
-                var data = new ResponseData();
-                data.type = "Username";
-                data.content = name;
-                data.peer = senderID;
                 connection.Peer_Connection.send(data);
-                // console.log("Sent Data");
+            }
+        }
+    });
+}
+function sendData(data){
+    PeerConnections.forEach((connection, id, map) => {
+        if(id != data.peer){
+            if(connection.Peer_Connection && connection.Peer_Connection.open){
+                connection.Peer_Connection.send(data);
             }
         }
     });

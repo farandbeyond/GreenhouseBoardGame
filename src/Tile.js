@@ -33,6 +33,7 @@ scoreImages["-4"] = s_4;
 
 class Tile{
     // scoreNote;
+    tileIndex = 0;
 
     constructor(name, text, brightIcon, dampIcon, darkIcon, dryIcon, imgPath){
         this.name = name;
@@ -233,4 +234,132 @@ class BlankTile{
         ctx.strokeRect(positionX, positionY, squareSize, squareSize);
         return;
     }
+}
+
+
+var tileDict = [];
+
+
+//Add entries to the global tile dictionary
+function addTile(tile){
+    tile.tileIndex = tileDict.length;
+    tileDict.push(tile);
+
+}
+function addTiles(tile, rotations){
+    var namesArr = [];
+    for(var i=0;i<rotations;i++){
+        namesArr.push(tile.name);
+    }
+    addTilesNames(tile, rotations, namesArr);
+}
+function addTilesNames(tile, rotations, namesArr){
+    // tile.name = namesArr[0];
+    addTile(tile);
+    for(var i=0;i<rotations;i++){
+        tile = tile.rotated;
+        tile.name = namesArr[i];
+        tile.updateImgPath(tile.imgPath);
+        addTile(tile);
+    }
+}
+function makeTileDictionary(){
+    //Flowers: Zonal
+    var names = [];
+    var desc = "";
+    var folderPath = "";
+    var sun = true;
+    var damp = false;
+    var shade = false;
+    var dry = false;
+
+    names = ["Caladium", "Primrose", "Fern", "Stonecrop"];
+    desc = "Score [Strength] in [Pref]";
+    folderPath = "assets/tile/1_ZoneIntensity/";
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+
+    names = ["Sunflower", "Milkweed", "English Ivy", "Cactus"];
+    desc = "Score [2] in [Strength 2+] [Pref]. Score [-1] everywhere else";
+    folderPath = "assets/tile/2_2Intensity2/";
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+
+    names = ["Rosemary", "Marigold", "Arrowhead", "Sage"];
+    desc = "Score [1] in [Pref]";
+    folderPath = "assets/tile/3_1Anywhere/";
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+
+    names = ["Thyme", "Mint", "Chinese Evergreen", "Dwarf Palm"];
+    desc = "Score [2] in [Pref] if [Location] is *[Strength 1]";
+    folderPath = "assets/tile/4_2InStrength1/";
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+
+    names = ["Latana", "Lily", "Lungwort", "Iris"];
+    desc = "Score [-1] if [Opposite], Score [+1] otherwise";
+    folderPath = "assets/tile/5_1InNotOpposite/";
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+
+    //Non-Flower Zonal
+    names = ["Grow Light", "Sprinkler", "Shadecloth", "Drainage Mat"];
+    desc = "[Device]*[Strength][+1] of [Pref] to [Adjacent]";
+    folderPath = "assets/tile/11_StrengthDevice/";
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+
+    names = ["Sundial", "Birdbath", "Garden Bench", "Birdhouse"];
+    desc = "Decor*Score [1] per [Adjacent][Plant] with same [Pref]";
+    folderPath = "assets/tile/13_PerZonal/";
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+    
+
+    //Flowers: Hybrid Zonal
+    sun = true;
+    damp = true;
+    shade = false;
+    dry = false;
+
+    names = ["Cattail", "Calla Lily", "Succulent", "Yucca"];
+    desc = "Score [Strength] in [Pref]. If [Location] is [Both Pref], Score [3] instead";
+    folderPath = "assets/tile/6_Hybrid3/";
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+    
+    names = ["Forget-me-not", "Orchid", "Hosta", "Lavender"];
+    desc = "Score [2] in [Either] [Pref]";
+    folderPath = "assets/tile/7_Hybrid2Any/";    
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+    
+    //Flowers: Non-Zonal
+    sun = false;
+    damp = false;
+    shade = false;
+    dry = false;
+
+    names = ["Dandelion", "Knotweed", "Hogweed", "Poison Ivy"];
+    desc = "Score [-2]";
+    folderPath = "assets/tile/8_Weeds/";    
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+
+    names = ["Mushroom Cluster"];
+    desc = "Score [+1] per [Adjacent] Mushroom Cluster";
+    folderPath = "assets/tile/9_Mushrooms/";    
+    addTiles(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 5);
+
+    names = ["Lemon Tree", "Orange Tree", "Cherry Tree", "Fig Tree"];
+    desc = "Score [+1] per [Adjacent] [Empty]";
+    folderPath = "assets/tile/10_Trees/";   
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+
+    //Decorations Non-Zonal:  
+    names = ["Gnomer", "Gnomeo", "Gnomura", "Gnomenclature"];
+    desc = "Decor*For each [Adjacent] [Plant] with [Score 2+], Score [+1]";
+    folderPath = "assets/tile/12_PerAdjacentPlant/";   
+    addTilesNames(new Tile(names[0], desc, sun, damp, shade, dry, folderPath), 3, [names[1], names[2], names[3]]);
+    
+    //Devices:
+    desc = "Device*Score [1] if [Adjacent] to [Fountain]";
+    folderPath = "assets/tile/";   
+    addTiles(new Tile("Dolly", desc, sun, damp, shade, dry, folderPath), 0);
+
+    desc = "Place covering [Flower] tile. This tile counts as [Empty]";
+    folderPath = "assets/tile/";   
+    addTiles(new Tile("Shovel", desc, sun, damp, shade, dry, folderPath), 1);
+    
 }
