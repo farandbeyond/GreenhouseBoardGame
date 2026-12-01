@@ -1,4 +1,3 @@
-
 //conversion between tile and canvas
 var squareSize = 512;
 
@@ -91,10 +90,20 @@ class PlayerState{
         }
     }
 }
+class Move{
+    tileIndex = 0;
+
+    handX = 0;
+    boardX = 0;
+    boardY = 0;
+    
+    playerNumber = 0;
+}
+
 
 var gameState = new GameState();
 var playerStates = [];
-// var playerState;
+var myPlayerState;
 
 //helper functions
 function Shuffle(array){
@@ -316,7 +325,8 @@ function onClickBoard(event){
             //     if(hand.isHilighted) placeTile(hand);
             // });
             else if(hand.isHilighted){
-                placeTile(hand);
+                // placeTile(hand);
+                sendMove(hand);
             }
         }
     }
@@ -329,6 +339,12 @@ function onClickBoard(event){
 function placeTile(hand){
     //check condition: if the board already has a tile, dont place unless a setting is checked
     //TODO: update this with a checkbox condition
+    if(gameState.turnPlayer != playerIndex){
+        console.log(gameState.turnPlayer + "/" + playerIndex);
+        console.log("Not Your Turn!");
+        return;
+    }
+
     if(!board.isHilighted) return;
 
     //get the tile from hand
@@ -359,6 +375,52 @@ function placeTile(hand){
     passTurn();
     updateDeckIndicator();
     updateBoardIndicator();
+}
+
+function sendMove(hand){
+    //check that it's the active player making a move
+    if(gameState.turnPlayer != playerIndex){
+        console.log(gameState.turnPlayer + "/" + playerIndex);
+        console.log("Not Your Turn!");
+        return;
+    }
+
+    //if it is, process their move into a Move class
+    if(!board.isHilighted) return;
+
+    var tile = hand.getTileHilighted();
+
+    var move = new Move();
+    move.playerNumber = playerIndex;
+    move.boardX = board.highlightX;
+    move.boardY = board.highlightY;
+    move.handX = hand.highlightX;
+    move.tileIndex = tile.tileIndex;
+
+    console.log(move);
+
+    if(isHost){
+        ReceiveMove(move);
+        Host_ProliferateMove(move);
+        hand.setTileHilighted(tileDeck.shift());
+        hand.unhilight();
+        hand.draw(handCanvas);
+        board.draw(boardCanvas);
+    }else{
+        P2P_sendMove(move);
+    }
+
+}
+function ReceiveMove(Move){
+    console.log(Move);
+
+    board.setTile(tileDict[Move.tileIndex], Move.boardX, Move.boardY);
+    // gameState.turnPlayer = (gameState.turnPlayer + 1) % gameState.numPlayers;
+
+    // if(isHost) Host_ProliferateMove(Move);
+
+    passTurn();
+    redrawAll();
 }
 
 
@@ -406,8 +468,10 @@ function setupNewGameAsHost(){
         chooseButton.addEventListener('click', e => {
             // document.getElementById("PlayerSelect").append(handCanvases[e.target.value]);
             playerIndex = e.target.value;
+            console.log(playerIndex);
             playerStates[playerIndex].claimed = true;
             hand = playerStates[playerIndex].hand;
+            myPlayerState = playerStates[playerIndex];
             // hand = playerStates[i].hand; //hands[playerIndex];
             hand.draw(handCanvas);
             
@@ -512,6 +576,7 @@ function UpdatePlayerSelectButtons(){
         }
         chooseButton.addEventListener('click', e => {
             console.log("Claiming " + e.target.value);
+            playerIndex = e.target.value;
             claimPlayerNumber(e.target.value);
         });
         chooseButton.value = i;

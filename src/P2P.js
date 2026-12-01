@@ -67,6 +67,7 @@ function InitialHandshake(RemoteConnection){
                 Host_ProliferateUsername(id, value.Username);
             });
         }else{
+            setupNewGameAsGuest();
             requestGameStateFromHost();
             requestBoardStateFromHost();
         }
@@ -106,6 +107,18 @@ function SetupDataResponse(RemoteConnection){
             case "BoardState":
                 readBoardState(data.content);
                 break;
+            case "Move":
+                var playerIndex = gameState.turnPlayer;
+                ReceiveMove(data.content);
+                if(isHost){
+                    var topDeck = tileDeck.pop();
+                    //-1 because ReceiveMove has already progressed 
+                    playerStates[playerIndex].hand.setTile(topDeck, data.handX, 1);
+                    console.log(playerStates[playerIndex]);
+                    sendHandStateTo(data.peer, playerStates[playerIndex].createSendable());
+                    Host_ProliferateMove(data.content);
+                } 
+                break;
             case "Claim:Seat":
                 gameState.claimedHandPlayerNames[data.content] = getUsername(data.peer);
                 chooseButtons[data.content].disabled = true;
@@ -122,6 +135,17 @@ function SetupDataResponse(RemoteConnection){
 //Host functions, for relaying data to all connected peers
 function Host_ProliferateUsername(originID, name){
     sendUsername(originID, name);
+}
+
+function Host_ProliferateMove(move){
+    if(!isHost) return;
+
+    var data = new ResponseData();
+    data.type = "Move";
+    data.content = move;
+    data.peer = PeerID;
+
+    sendData(data);
 }
 
 function Host_ProliferateGamestate(){
@@ -147,6 +171,8 @@ function Host_HandleRequest(requestData){
 
     }
 }
+
+
 
 // Local Functions
 // Used to send information locally, and not to anyone else
@@ -231,6 +257,14 @@ function sendUsername(senderID, name){
     sendData(data);
 }
 
+function P2P_sendMove(move){
+    var data = new ResponseData();
+    data.type = "Move";
+    data.content = move;
+    data.peer = PeerID;
+
+    sendData(data);
+}
 
 //host to client functions
 function sendGameStateTo(senderID, gameState){
@@ -267,7 +301,6 @@ function sendHandStateTo(senderID, handState){
 
     sendDataTo(senderID, data);
 }
-
 
 //send a ResponseData object across the socket connection
 function sendDataTo(peerID, data){
