@@ -68,6 +68,7 @@ function InitialHandshake(RemoteConnection){
             });
         }else{
             requestGameStateFromHost();
+            requestBoardStateFromHost();
         }
         UpdateConnectedUsers();
     });
@@ -102,7 +103,9 @@ function SetupDataResponse(RemoteConnection){
             case "HandState":
                 readHandState(data.content);
                 break;
-
+            case "BoardState":
+                readBoardState(data.content);
+                break;
             case "Claim:Seat":
                 gameState.claimedHandPlayerNames[data.content] = getUsername(data.peer);
                 chooseButtons[data.content].disabled = true;
@@ -138,7 +141,9 @@ function Host_HandleRequest(requestData){
         case "GameState":
             sendGameStateTo(requestData.peer, gameState);
             break;
-
+        case "BoardState":
+            sendBoardStateTo(requestData.peer, board);
+            break;
 
     }
 }
@@ -195,6 +200,17 @@ function requestGameStateFromHost(){
     sendData(data);
 }
 
+function requestBoardStateFromHost(){
+    if(isHost) return;
+
+    var data = new ResponseData();
+    data.type = "Request";
+    data.content = "BoardState";
+    data.peer = PeerID;
+
+    sendData(data);
+}
+
 function claimPlayerNumber(playerNumber){
     if(isHost) return;
 
@@ -215,10 +231,29 @@ function sendUsername(senderID, name){
     sendData(data);
 }
 
+
+//host to client functions
 function sendGameStateTo(senderID, gameState){
     var data = new ResponseData();
     data.type = "GameState";
     data.content = gameState;
+    data.peer = PeerID;
+
+    sendDataTo(senderID, data);
+}
+
+function sendBoardStateTo(senderID, board){
+    var data = new ResponseData();
+    data.type = "BoardState";
+
+    var ids = [];
+    for(var x = 0; x < board.tileWidth; x++){
+        for(var y = 0; y < board.tileHeight; y++){
+            ids[x * board.tileWidth + y] = board.getTile(x, y)?.tileIndex;
+        }
+    }
+    console.log(ids);
+    data.content = ids;
     data.peer = PeerID;
 
     sendDataTo(senderID, data);

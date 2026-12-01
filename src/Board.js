@@ -14,7 +14,13 @@ class Board{
     highlightX = -1;
     highlightY = -1;
     drawBackground = false;
+
+    tileWidth = 0;
+    tileHeight = 0;
     constructor(tilesLong, tilesHigh){
+        this.tileWidth = tilesLong;
+        this.tileHeight = tilesHigh;
+
         this.tiles = [tilesHigh * tilesLong];
         for(var x = 0; x < tilesLong; x++){
             for(var y = 0; y < tilesHigh; y++){
@@ -65,8 +71,8 @@ class Board{
 
         //for each tile in the Tiles array, draw it in its position
         //the tile knows how to Draw itself.
-        for(var x = 0; x < tileWidth; x++){
-            for(var y = 0; y < tileHeight; y++){
+        for(var x = 0; x < this.tileWidth; x++){
+            for(var y = 0; y < this.tileHeight; y++){
                 this.drawTile(canvas, x, y);
             }
         }
@@ -100,7 +106,7 @@ class Board{
 
     drawTile(canvas, x, y){
         //get the specific tile
-        var thisTile = this.tiles[y * tileWidth + x];
+        var thisTile = this.tiles[y * this.tileWidth + x];
         //if the tile hasnt been set
         if(thisTile == null){
             //get the graphics to draw with
@@ -130,10 +136,10 @@ class Board{
     }
 
     setTile(tile, x, y){
-        this.tiles[y * tileWidth + x] = tile;
+        this.tiles[y * this.tileWidth + x] = tile;
     }
     getTile(x, y){
-        return this.tiles[y * tileWidth + x];
+        return this.tiles[y * this.tileWidth + x];
     }
 
     hilight(x, y){

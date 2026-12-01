@@ -360,6 +360,8 @@ function placeTile(hand){
     updateDeckIndicator();
     updateBoardIndicator();
 }
+
+
 function redrawAll(){
     board.draw(boardCanvas);
     // for(var i=0;i<hands.length;i++){
@@ -371,7 +373,7 @@ function redrawAll(){
 //game functions
 function setupNewGameAsHost(){
     //setup Board and Hand
-    board = new Board(7,7);
+    board = new Board(tileWidth, tileHeight);
     board.drawBackground = true;
     //hand = new Board(5,1);
 

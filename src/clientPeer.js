@@ -25,3 +25,15 @@ function readHandState(hostHandState){
 
     redrawAll();
 }
+
+function readBoardState(hostBoardState){
+    console.log(hostBoardState);
+
+    for(var x = 0; x < board.tileWidth; x++){
+        for(var y = 0; y < board.tileHeight; y++){
+            board.setTile(tileDict[hostBoardState[x * board.tileWidth + y]], x, y);
+        }
+    }
+
+    redrawAll();
+}
