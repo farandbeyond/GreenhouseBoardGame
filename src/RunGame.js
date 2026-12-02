@@ -56,56 +56,6 @@ class GameState{
     activeObjectiveToggles = [];
     claimedHandPlayerNames = [];
 }
-class HandSendable{
-    objective1 = "";
-    objective2 = "";
-    tileIDs = [];
-}
-class PlayerState{
-    claimed = false;
-    playerNumber = 0;
-    name = "";
-    hand = null;
-    objective1 = "";
-    objective2 = "";
-
-    createSendable(){
-        var obj = new HandSendable();
-        obj.objective1 = this.objective1;
-        obj.objective2 = this.objective2;
-        obj.tileIDs = [];
-        this.hand.tiles.forEach(element => {
-            obj.tileIDs.push(element.tileIndex);
-        });
-        console.log(obj);
-        return obj;
-    }
-
-    unwrapSendable(obj){
-        this.hand = new Board(5, 1);
-        if(obj == null) return;
-        this.objective1 = obj.objective1;
-        this.objective2 = obj.objective2;
-        for(var i=0; i<obj.tileIDs.length; i++){
-            this.hand.setTile(tileDict[obj.tileIDs[i]], i, 0);
-        }
-    }
-}
-class Move{
-    tileIndex = 0;
-
-    handX = 0;
-    boardX = 0;
-    boardY = 0;
-    
-    playerNumber = 0;
-}
-class ScoreUpdate{
-    boardX = 0;
-    boardY = 0;
-    tileScore = 0;
-    totalScore = 0;
-}
 
 var gameState = new GameState();
 var playerStates = [];
@@ -177,9 +127,7 @@ function makeObjectiveDictionary(){
                 checkbox = e.target.children[1];
             }
             checkbox.checked = !checkbox.checked;
-            // activeObjectives[checkbox.number] = checkbox.checked;
         });
-        // toggle.addEventListener("change", e => {activeObjectives[e.target.number] = e.target.checked});
 
         div.appendChild(title);
         div.appendChild(toggle);
@@ -187,9 +135,6 @@ function makeObjectiveDictionary(){
         objectiveCardHolder.appendChild(div);
 
         activeObjectiveToggles[i] = toggle;
-
-        // objectiveCardHolder.appendChild(title);
-        // objectiveCardHolder.appendChild(toggle);
     }
 }
 function loadImage(url, rotation){
@@ -209,11 +154,8 @@ function updateDeckIndicator(){
     deckIndicator.innerText = "Remaining Tiles: "+tileDeck.length;
 }
 function updateTurnIndicator(){
-    // if(names[turnPlayer].value != ""){
-        // turnIndicator.innerText = names[turnPlayer].value+"'s turn";
-    // }else{
-       turnIndicator.innerText = "Player "+(gameState.turnPlayer+1)+"'s turn";
-    // }
+    //TODO: Implement this
+    turnIndicator.innerText = "Player "+(gameState.turnPlayer+1)+"'s turn";
     // turnIndicator.innerText = (playerStates[gameState.turnPlayer].name)+"'s turn";
 }
 function updateBoardIndicator(){
@@ -247,12 +189,8 @@ function scaleMouseClick(mouseClickX, mouseClickY, canvas){
 function onClickHand(event){
     //grab the hand that was clicked on
     var canvas = event.target;
-    var index = 0;
 
     // //find the click
-    // var clickX = event.offsetX;
-    // var clickY = event.offsetY;
-
     var scaledClick = scaleMouseClick(event.offsetX, event.offsetY, canvas);
     
     // //convert it into tile space
@@ -260,42 +198,27 @@ function onClickHand(event){
     var tileY = Math.floor(scaledClick[1] / squareSize);
 
     //check1: if we click a previously hilighted tile, cancel the hilight
-    // if(hands[playerIndex].highlightX == tileX && hands[playerIndex].highlightY == tileY){
     if(hand.highlightX == tileX && hand.highlightY == tileY){
-        // hands[playerIndex].unhilight();
         hand.unhilight();
     }else{
         //otherwise, hilight that tile
-        // hands[playerIndex].hilight(tileX, tileY);
         hand.hilight(tileX, tileY);
-        // var tile = hands[playerIndex].getTileHilighted();
         var tile = hand.getTileHilighted();
         if(tile){
             document.getElementById("tileImg").src = tile.fullImgPath;
         }
     }
 
-    //check2: if we hilighted the board and a hand, place the tile from the hand onto the board.
-    // if(board.isHilighted){
-    //     placeTile();
-    // }
-        
-
     //then, redraw the hand, so we see the hilight, unhilight, or placed tile
-    // hands[playerIndex].draw(event.target);
     hand.draw(event.target);
 }
 function onClickBoard(event){
-    // var clickX = event.offsetX;
-    // var clickY = event.offsetY;
-
     var scaledClick = scaleMouseClick(event.offsetX, event.offsetY, boardCanvas);
 
     var tileX = Math.floor(scaledClick[0] / squareSize);
     var tileY = Math.floor(scaledClick[1] / squareSize);
 
-    // console.log(event);
-    //if we ControlClick, bring up the Score Display Editing stuff
+    //if we ControlClick or ShiftClick, bring up the Score Display Editing stuff
     if(event.ctrlKey || event.shiftKey){
         //first: hilite the tile we are editing
         board.hilight(tileX, tileY);
@@ -307,19 +230,7 @@ function onClickBoard(event){
         }else{ //if shiftKey
             board.getTileHilighted().scoreNote += 1;
         }
-        // updateScoreIndicator(board.getMarkedScore());
-
-        var scoreUpdate = new ScoreUpdate();
-        scoreUpdate.boardX = board.highlightX;
-        scoreUpdate.boardY = board.highlightY;
-        scoreUpdate.tileScore = board.getTileHilighted().scoreNote;
-        scoreUpdate.totalScore = board.getMarkedScore();
-
-        // if(isHost){
-        //     ReceiveScore(scoreUpdate);
-        // }else{
-        sendScore(scoreUpdate);
-        // }
+        P2P_SendScore();
     }else{
         //otherwise, we do normal things
         //check1: if we click a previously hilighted tile, cancel the hilight
@@ -335,22 +246,13 @@ function onClickBoard(event){
         }
 
         //check2: if we have a hilighted tile in hand, try to place it on the board
-        // if(board.isHilighted && hand.isHilighted){
-        //     placeTile();
-        // }
         if(board.isHilighted){
             if(board.getTileHilighted() != null && safeMode) return;
-            // else hands.forEach(hand => {
-            //     if(hand.isHilighted) placeTile(hand);
-            // });
             else if(hand.isHilighted){
-                // placeTile(hand);
-                sendMove(hand);
+                P2P_SendMove(hand);
             }
         }
     }
-
-    
 
     //then, redraw the board so we see the hilight, unhilight, or placed tile
     board.draw(event.target);
@@ -384,11 +286,7 @@ function placeTile(hand){
     hand.unhilight();
 
     //then redraw both board and hand
-    // hand.draw(handCanvas);
-    // for(var i=0;i<hands.length;i++){
-    // hands[playerIndex].draw(handCanvases[0]);
     hand.draw(handCanvas);
-    // }
     board.draw(boardCanvas);
     
     passTurn();
@@ -396,131 +294,45 @@ function placeTile(hand){
     updateBoardIndicator();
 }
 
-function sendMove(hand){
-    //check that it's the active player making a move
-    if(gameState.turnPlayer != playerIndex){
-        console.log(gameState.turnPlayer + "/" + playerIndex);
-        console.log("Not Your Turn!");
-        return;
-    }
-
-    //if it is, process their move into a Move class
-    if(!board.isHilighted) return;
-
-    var tile = hand.getTileHilighted();
-
-    var move = new Move();
-    move.playerNumber = playerIndex;
-    move.boardX = board.highlightX;
-    move.boardY = board.highlightY;
-    move.handX = hand.highlightX;
-    move.tileIndex = tile.tileIndex;
-
-    console.log(move);
-
-    if(isHost){
-        ReceiveMove(move);
-        Host_ProliferateMove(move);
-        hand.setTileHilighted(tileDeck.shift());
-        hand.unhilight();
-        hand.draw(handCanvas);
-        board.draw(boardCanvas);
-    }else{
-        P2P_sendMove(move);
-    }
-
-}
-function ReceiveMove(Move){
-    // console.log(Move);
-
-    board.setTile(tileDict[Move.tileIndex], Move.boardX, Move.boardY);
-    gameState.tilesPlaced++;
-    updateBoardIndicator();
-    // gameState.turnPlayer = (gameState.turnPlayer + 1) % gameState.numPlayers;
-
-    // if(isHost) Host_ProliferateMove(Move);
-
-    passTurn();
-    redrawAll();
-}
-
-function sendScore(Score){
-    if(isHost){
-        ReceiveScore(Score);
-        Host_ProliferateScore(Score);
-        redrawAll();
-    }else{
-        P2P_sendScore(Score);
-    }
-}
-function ReceiveScore(Score){
-    board.getTile(Score.boardX, Score.boardY).scoreNote = Score.tileScore;
-    updateScoreIndicator(Score.totalScore);
-    redrawAll();
-}
-
 function redrawAll(){
     board.draw(boardCanvas);
-    // for(var i=0;i<hands.length;i++){
-    //     hands[playerIndex].draw(handCanvases[0]);
-    // }
     hand.draw(handCanvas);
 }
 
 //game functions
 function setupNewGameAsHost(){
-    //setup Board and Hand
+    //setup Board
     board = new Board(tileWidth, tileHeight);
     board.drawBackground = true;
-    //hand = new Board(5,1);
 
     //get Canvases for drawing purposes
     boardCanvas = document.getElementById("board");
     boardCanvas.onclick = onClickBoard;
 
-    // handCanvas = document.getElementById("hand");
-    // handCanvas.onclick = onClickHand;
-
-    //get a number of hands, equal to the number of selected players
-    // console.log(names);
-    // var oldNames = [];
-    // for(var i=0;i<names.length;i++){
-    //     // console.log(names[i].value);
-    //     oldNames[i] = names[i].value;
-    // }
-    // document.getElementById("hands").replaceChildren();
-    // handCanvases.forEach(e => {
-    //     e.remove();
-    // });
-    // names.forEach(e => {e.remove();});
-
-    // hands = [];
-    // handCanvases = [];
-    // names = [];
     document.getElementById("PlayerSelectButtons").replaceChildren();
     chooseButtons = [];
+    
+    //for each player, set up a button to 'take their seat'
     for(var i = 0; i < gameState.numPlayers; i++){
         var chooseButton = document.createElement("button");
+
         chooseButton.innerText = `Join as Player ${i+1}`;
         chooseButton.addEventListener('click', e => {
-            // document.getElementById("PlayerSelect").append(handCanvases[e.target.value]);
             playerIndex = e.target.value;
             
             playerStates[playerIndex].claimed = true;
             
             myPlayerState = playerStates[playerIndex];
-            // hand = playerStates[i].hand; //hands[playerIndex];
             hand = myPlayerState.hand;
             hand.draw(handCanvas);
             
-            // console.log(e.target);
             gameState.claimedHandPlayerNames[playerIndex] = Username;
 
             // UpdatePlayerSelectButtons();
             updateHandCanvas();
             Host_ProliferateGamestate();
             updateTurnIndicator();
-            // hands[playerIndex].draw(handCanvases[0]);
+
             e.target.innerText = `Claimed by ${Username}`;
             e.target.disabled = true;
         });
@@ -532,9 +344,6 @@ function setupNewGameAsHost(){
         playerStates[i] = new PlayerState();
         playerStates[i].playerNumber = i;
         playerStates[i].hand = new Board(5,1);
-
-
-        // 
     }
     //make the Canvas Element
     createHand();
@@ -559,20 +368,11 @@ function setupNewGameAsHost(){
         }
     }
     Shuffle(objectiveDeck);
-    // handCanvases.forEach(canvas => {
-    //     canvas.title = "Objectives Are: \n"
-    //     canvas.title += "1 - " + objectiveDeck.pop() + "\n";
-    //     canvas.title += "2 - " + objectiveDeck.pop() + "\n";
-
-    //     canvas.objectiveText = canvas.title;
-    // });
 
     for(var i = 0; i < gameState.numPlayers; i++){
         playerStates[i].objective1 = objectiveDeck.pop();
         playerStates[i].objective2 = objectiveDeck.pop();
     }
-
-    // console.log(playerStates);
 
     //setup the "board"
     // board.setTile(new Tile("Fountain", "Starting Position",true, true, true, true), 3, 3);
@@ -580,10 +380,6 @@ function setupNewGameAsHost(){
 
     //do the inital draw
     board.draw(boardCanvas);
-    // for(var i=0;i<hands.length;i++){
-    //     hands[playerIndex].draw(handCanvases[0]);
-    // }
-
     hand.draw(handCanvas);
     //set up the variables to display to the player
     gameState.tilesPlaced = 0;
@@ -629,7 +425,6 @@ function setupNewGameAsGuest(){
     //setup Board and Hand
     board = new Board(7,7);
     board.drawBackground = true;
-    //hand = new Board(5,1);
 
     //get Canvases for drawing purposes
     boardCanvas = document.getElementById("board");
@@ -642,11 +437,7 @@ function setupNewGameAsGuest(){
     board.setTile(new BlankTile(), 3, 3);
 
     //do the inital draw
-    board.draw(boardCanvas);
-    // for(var i=0;i<hands.length;i++){
-    //     hands[playerIndex].draw(handCanvases[0]);
-    // }
-    hand.draw(handCanvas);
+    redrawAll();
 
     updateTurnIndicator();
     updateDeckIndicator();
@@ -660,7 +451,7 @@ function createHand(){
     thisHand.width = 5 * squareSize; //5 tiles wide
     thisHand.height = 1 * squareSize; //1 tile tall
     thisHand.style = "";
-    // thisHand.number = i;
+
     thisHand.onclick = onClickHand;
 
     //make the player name field
@@ -672,42 +463,24 @@ function createHand(){
         updateTurnIndicator();
         changeName();
     });
-    
-    // if(oldNames[i]){
-    //     thisPlayersName.value = oldNames[i];
-    // }
-    // names[i] = thisPlayersName;
 
     var handCombo = document.createElement("div");
-    // handCombo.class = "handCombo";
     handCombo.id = "handCombo";
     handCombo.append(thisPlayersName);
     handCombo.append(thisHand);
 
     //add it to the main, at the end
     document.getElementById("PlayerSelect").replaceChildren(handCombo);
-    // document.getElementById("PlayerSelect").append(handCombo);
 
-    //record the canvas, and make the board
-    // handCanvases[0] = thisHand;
-    // hands[0] = new Board(5, 1);
     hand = new Board(5,1);
-    // hands[0].draw(thisHand);
     handCanvas = thisHand;
     hand.draw(handCanvas);
     
 }
 function passTurn(){
-    // if(gameState.turnPlayer != -1){
-    //     // handCanvases[0].style = "border: 1px solid #000000; margin: 1em;";
-    //     handCanvas.style = "border: 1px solid #000000; margin: 1em;";
-    // }
     gameState.turnPlayer++;
     if(gameState.turnPlayer >= gameState.numPlayers) gameState.turnPlayer = 0;
-    // if(gameState.turnPlayer == playerIndex){
-    //     // handCanvases[0].style = "border: 1em solid #FF0000; margin: 1px;";
-    //     handCanvas.style = "border: 1em solid #FF0000; margin: 1px;";
-    // }
+
     updateHandCanvas();
     updateTurnIndicator();
 }
@@ -732,8 +505,6 @@ function main(){
     makeObjectiveDictionary();
 
     boardImage = loadImage("./assets/BoardBackground2.png", 0);
-    //setup a fresh gamestate
-    // setupNewGame();
 
     //element hooks: for the Buttons
     document.getElementById("2Game").onclick = (e => {gameState.numPlayers = 2; setupNewGameAsHost()});
@@ -750,16 +521,6 @@ function main(){
     //...and the checkboxes
     document.getElementById("safeModeCheck").onchange = (e => safeMode = e.target.checked);
     document.getElementById("legacyGraphicsCheck").onchange = (e => {legacyTiles = e.target.checked; redrawAll();});
-    // document.getElementById("hideObjectiveCards").onchange = (e => {
-    //     handCanvases.forEach(canvas => {
-    //         if(e.target.checked){
-    //             canvas.title = "";
-    //         }else{
-    //             canvas.title = canvas.objectiveText;
-    //         }
-    //     });
-    // });
-    // safeMode = document.getElementById("safeModeCheck").checked;
     document.getElementById("rulebookButton").onclick = (e => {window.open("assets/Instruction Manual - v2 - Topsoil Turmoil.pdf", "_blank")});
 
     //draw everything for the first time
@@ -771,12 +532,8 @@ function main(){
     boardCanvas.height = squareSize * tileHeight;
 
     board.draw(boardCanvas);
-    // for(var i=0;i<hands.length;i++){
-    //     hands[playerIndex].draw(handCanvases[0]);
-    // }
-    // hand = new Board(5, 1);
+
     createHand();
-    // hand.draw(handCanvas);
 }
 
 main();

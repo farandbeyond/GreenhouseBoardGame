@@ -109,7 +109,7 @@ function SetupDataResponse(RemoteConnection){
                 break;
             case "Move":
                 var playerIndex = gameState.turnPlayer;
-                ReceiveMove(data.content);
+                P2P_ReceiveMove(data.content);
                 if(isHost){
                     var topDeck = tileDeck.pop();
                     playerStates[playerIndex].hand.setTile(topDeck, data.content.handX, 0);
@@ -118,7 +118,7 @@ function SetupDataResponse(RemoteConnection){
                 } 
                 break;
             case "Score":
-                ReceiveScore(data.content);
+                P2P_ReceiveScore(data.content);
                 if(isHost){
                     Host_ProliferateScore(data.content);
                 }
@@ -283,7 +283,7 @@ function sendUsername(senderID, name){
     sendData(data);
 }
 
-function P2P_sendMove(move){
+function P2P_SendMoveData(move){
     var data = new ResponseData();
     data.type = "Move";
     data.content = move;
@@ -292,7 +292,7 @@ function P2P_sendMove(move){
     sendData(data);
 }
 
-function P2P_sendScore(score){
+function P2P_SendScoreData(score){
     var data = new ResponseData();
     data.type = "Score";
     data.content = score;
