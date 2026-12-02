@@ -137,6 +137,7 @@ class Board{
 
     setTile(tile, x, y){
         this.tiles[y * this.tileWidth + x] = tile;
+        console.log("Set a Tile as " + tile?.name);
     }
     getTile(x, y){
         return this.tiles[y * this.tileWidth + x];
