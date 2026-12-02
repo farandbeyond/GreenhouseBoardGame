@@ -14,6 +14,7 @@ function readGameState(hostGameState){
     updateTurnIndicator();
     updateDeckIndicator();
     updateBoardIndicator();
+    updateHandCanvas();
     redrawAll();
 }
 
@@ -40,6 +41,7 @@ function readBoardState(hostBoardState){
         }
     }
     updateTurnIndicator();
+    updateHandCanvas();
     updateScoreIndicator(board.getMarkedScore());
     updateBoardIndicator();
     redrawAll();

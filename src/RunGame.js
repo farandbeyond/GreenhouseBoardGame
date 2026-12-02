@@ -315,11 +315,11 @@ function onClickBoard(event){
         scoreUpdate.tileScore = board.getTileHilighted().scoreNote;
         scoreUpdate.totalScore = board.getMarkedScore();
 
-        if(isHost){
-            ReceiveScore(scoreUpdate);
-        }else{
-            sendScore(scoreUpdate);
-        }
+        // if(isHost){
+        //     ReceiveScore(scoreUpdate);
+        // }else{
+        sendScore(scoreUpdate);
+        // }
     }else{
         //otherwise, we do normal things
         //check1: if we click a previously hilighted tile, cancel the hilight
@@ -434,6 +434,8 @@ function ReceiveMove(Move){
     // console.log(Move);
 
     board.setTile(tileDict[Move.tileIndex], Move.boardX, Move.boardY);
+    gameState.tilesPlaced++;
+    updateBoardIndicator();
     // gameState.turnPlayer = (gameState.turnPlayer + 1) % gameState.numPlayers;
 
     // if(isHost) Host_ProliferateMove(Move);
@@ -496,26 +498,31 @@ function setupNewGameAsHost(){
     // handCanvases = [];
     // names = [];
     document.getElementById("PlayerSelectButtons").replaceChildren();
+    chooseButtons = [];
     for(var i = 0; i < gameState.numPlayers; i++){
         var chooseButton = document.createElement("button");
         chooseButton.innerText = `Join as Player ${i+1}`;
         chooseButton.addEventListener('click', e => {
             // document.getElementById("PlayerSelect").append(handCanvases[e.target.value]);
             playerIndex = e.target.value;
-            console.log(playerIndex);
+            
             playerStates[playerIndex].claimed = true;
-            hand = playerStates[playerIndex].hand;
+            
             myPlayerState = playerStates[playerIndex];
             // hand = playerStates[i].hand; //hands[playerIndex];
+            hand = myPlayerState.hand;
             hand.draw(handCanvas);
             
             // console.log(e.target);
             gameState.claimedHandPlayerNames[playerIndex] = Username;
 
-            UpdatePlayerSelectButtons();
+            // UpdatePlayerSelectButtons();
             updateHandCanvas();
             Host_ProliferateGamestate();
+            updateTurnIndicator();
             // hands[playerIndex].draw(handCanvases[0]);
+            e.target.innerText = `Claimed by ${Username}`;
+            e.target.disabled = true;
         });
         chooseButton.value = i;
         chooseButtons[i] = chooseButton;
@@ -660,10 +667,12 @@ function createHand(){
     var thisPlayersName = document.createElement("Input");
     thisPlayersName.type="text";
     thisPlayersName.id = "name";
+    thisPlayersName.value = Username;
     thisPlayersName.addEventListener("change", e => {
         updateTurnIndicator();
         changeName();
     });
+    
     // if(oldNames[i]){
     //     thisPlayersName.value = oldNames[i];
     // }
@@ -689,16 +698,17 @@ function createHand(){
     
 }
 function passTurn(){
-    if(gameState.turnPlayer != -1){
-        // handCanvases[0].style = "border: 1px solid #000000; margin: 1em;";
-        handCanvas.style = "border: 1px solid #000000; margin: 1em;";
-    }
+    // if(gameState.turnPlayer != -1){
+    //     // handCanvases[0].style = "border: 1px solid #000000; margin: 1em;";
+    //     handCanvas.style = "border: 1px solid #000000; margin: 1em;";
+    // }
     gameState.turnPlayer++;
     if(gameState.turnPlayer >= gameState.numPlayers) gameState.turnPlayer = 0;
-    if(gameState.turnPlayer == playerIndex){
-        // handCanvases[0].style = "border: 1em solid #FF0000; margin: 1px;";
-        handCanvas.style = "border: 1em solid #FF0000; margin: 1px;";
-    }
+    // if(gameState.turnPlayer == playerIndex){
+    //     // handCanvases[0].style = "border: 1em solid #FF0000; margin: 1px;";
+    //     handCanvas.style = "border: 1em solid #FF0000; margin: 1px;";
+    // }
+    updateHandCanvas();
     updateTurnIndicator();
 }
 function updateHandCanvas(){

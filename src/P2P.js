@@ -82,7 +82,7 @@ class ResponseData{
 }
 function SetupDataResponse(RemoteConnection){
     RemoteConnection.on('data', data => {
-        console.log(data);
+        // console.log(data);
         switch(data.type){
             // case "Message":
             //     addMessageToChat(data.peer, data.content);
@@ -125,11 +125,11 @@ function SetupDataResponse(RemoteConnection){
                 break;
             case "Claim:Seat":
                 gameState.claimedHandPlayerNames[data.content] = getUsername(data.peer);
-                chooseButtons[data.content].disabled = true;
-                chooseButtons[data.content].innerText = `Claimed by ${gameState.claimedHandPlayerNames[data.content]}`;
-                console.log(gameState);
+                // chooseButtons[data.content].disabled = true;
+                // chooseButtons[data.content].innerText = `Claimed by ${gameState.claimedHandPlayerNames[data.content]}`;
+                // console.log(gameState);
                 sendHandStateTo(data.peer, playerStates[data.content].createSendable());
-                
+                UpdatePlayerSelectButtons();
                 Host_ProliferateGamestate();
                 break;
         }
