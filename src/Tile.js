@@ -87,7 +87,7 @@ class Tile{
             // ctx.strokeText(`---|${Math.abs(this.scoreNote)}|---`, positionX, positionY + 2 * fontHeight, squareSize);
             if(this.scoreNote != 0 && this.scoreNote <= 4 && this.scoreNote >= -4){
                 var key = this.scoreNote + "";
-                ctx.drawImage(scoreImages[key], positionX + squareSize / 3, positionY, 48, 48);
+                ctx.drawImage(scoreImages[key], positionX + squareSize / 3, positionY, squareSize/2, squareSize/2);
             }
         }
         

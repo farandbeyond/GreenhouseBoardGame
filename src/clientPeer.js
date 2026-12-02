@@ -14,6 +14,7 @@ function readGameState(hostGameState){
     updateTurnIndicator();
     updateDeckIndicator();
     updateBoardIndicator();
+    redrawAll();
 }
 
 function readHandState(hostHandState){
@@ -28,12 +29,18 @@ function readHandState(hostHandState){
 
 function readBoardState(hostBoardState){
     // console.log(hostBoardState);
+    var ids = hostBoardState[0];
+    var scores = hostBoardState[1];
 
     for(var x = 0; x < board.tileWidth; x++){
         for(var y = 0; y < board.tileHeight; y++){
-            board.setTile(tileDict[hostBoardState[x * board.tileWidth + y]], x, y);
+            board.setTile(tileDict[ids[x * board.tileWidth + y]], x, y);
+            if(board.getTile(x, y))
+                board.getTile(x, y).scoreNote = scores[x * board.tileWidth + y];
         }
     }
-
+    updateTurnIndicator();
+    updateScoreIndicator(board.getMarkedScore());
+    updateBoardIndicator();
     redrawAll();
 }

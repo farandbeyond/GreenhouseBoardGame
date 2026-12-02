@@ -117,6 +117,12 @@ function SetupDataResponse(RemoteConnection){
                     Host_ProliferateMove(data.content);
                 } 
                 break;
+            case "Score":
+                ReceiveScore(data.content);
+                if(isHost){
+                    Host_ProliferateScore(data.content);
+                }
+                break;
             case "Claim:Seat":
                 gameState.claimedHandPlayerNames[data.content] = getUsername(data.peer);
                 chooseButtons[data.content].disabled = true;
@@ -146,12 +152,34 @@ function Host_ProliferateMove(move){
     sendData(data);
 }
 
+function Host_ProliferateScore(Score){
+    if(!isHost) return;
+
+    var data = new ResponseData();
+    data.type = "Score";
+    data.content = Score;
+    data.peer = PeerID;
+
+    sendData(data);
+}
+
 function Host_ProliferateGamestate(){
     if(!isHost) return;
 
     var data = new ResponseData();
     data.type = "GameState";
     data.content = gameState;
+    data.peer = PeerID;
+
+    sendData(data);
+}
+
+function Host_ProliferateEmptyHandstate(){
+    if(!isHost) return;
+
+    var data = new ResponseData();
+    data.type = "HandState";
+    data.content = null;
     data.peer = PeerID;
 
     sendData(data);
@@ -264,6 +292,15 @@ function P2P_sendMove(move){
     sendData(data);
 }
 
+function P2P_sendScore(score){
+    var data = new ResponseData();
+    data.type = "Score";
+    data.content = score;
+    data.peer = PeerID;
+
+    sendData(data);
+}
+
 //host to client functions
 function sendGameStateTo(senderID, gameState){
     var data = new ResponseData();
@@ -279,13 +316,16 @@ function sendBoardStateTo(senderID, board){
     data.type = "BoardState";
 
     var ids = [];
+    var scores = [];
     for(var x = 0; x < board.tileWidth; x++){
         for(var y = 0; y < board.tileHeight; y++){
             ids[x * board.tileWidth + y] = board.getTile(x, y)?.tileIndex;
+            scores[x * board.tileWidth + y] = board.getTile(x, y)?.scoreNote;
         }
     }
-    console.log(ids);
-    data.content = ids;
+    
+    // console.log(ids);
+    data.content = [ids, scores];
     data.peer = PeerID;
 
     sendDataTo(senderID, data);
