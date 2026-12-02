@@ -112,11 +112,7 @@ function SetupDataResponse(RemoteConnection){
                 ReceiveMove(data.content);
                 if(isHost){
                     var topDeck = tileDeck.pop();
-                    //-1 because ReceiveMove has already progressed 
-                    console.log(topDeck);
-                    console.log(data);
                     playerStates[playerIndex].hand.setTile(topDeck, data.content.handX, 0);
-                    console.log(playerStates[playerIndex]);
                     sendHandStateTo(data.peer, playerStates[playerIndex].createSendable());
                     Host_ProliferateMove(data.content);
                 } 

@@ -531,7 +531,7 @@ function setupNewGameAsHost(){
         playerStates[i].objective2 = objectiveDeck.pop();
     }
 
-    console.log(playerStates);
+    // console.log(playerStates);
 
     //setup the "board"
     // board.setTile(new Tile("Fountain", "Starting Position",true, true, true, true), 3, 3);
