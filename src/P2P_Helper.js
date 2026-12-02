@@ -77,9 +77,20 @@ function readGameState(hostGameState){
 function readHandState(hostHandState){
     var handState = new PlayerState();
     handState.unwrapSendable(hostHandState);
+    myPlayerState = handState;
     hand = handState.hand;
     // console.log(handState.objective1);
     // console.log(handState.objective2);
+
+    document.getElementById("objectiveInformer").replaceChildren();
+    var goal1 = document.createElement("h2");
+    goal1.innerText = myPlayerState.objective1;
+
+    var goal2 = document.createElement("h2");
+    goal2.innerText = myPlayerState.objective2;
+
+    document.getElementById("objectiveInformer").appendChild(goal1);
+    document.getElementById("objectiveInformer").appendChild(goal2);
 
     redrawAll();
 }

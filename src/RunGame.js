@@ -310,6 +310,7 @@ function setupNewGameAsHost(){
     boardCanvas.onclick = onClickBoard;
 
     document.getElementById("PlayerSelectButtons").replaceChildren();
+    document.getElementById("objectiveInformer").replaceChildren();
     chooseButtons = [];
     
     //for each player, set up a button to 'take their seat'
@@ -335,6 +336,15 @@ function setupNewGameAsHost(){
 
             e.target.innerText = `Claimed by ${Username}`;
             e.target.disabled = true;
+
+            var goal1 = document.createElement("h2");
+            goal1.innerText = myPlayerState.objective1;
+
+            var goal2 = document.createElement("h2");
+            goal2.innerText = myPlayerState.objective2;
+
+            document.getElementById("objectiveInformer").appendChild(goal1);
+            document.getElementById("objectiveInformer").appendChild(goal2);
         });
         chooseButton.value = i;
         chooseButtons[i] = chooseButton;
@@ -402,23 +412,36 @@ function setupNewGameAsHost(){
 }
 
 function UpdatePlayerSelectButtons(){
-    document.getElementById("PlayerSelectButtons").replaceChildren();
-    for(var i = 0; i < gameState.numPlayers; i++){
-        var chooseButton = document.createElement("button");
-        if(gameState.claimedHandPlayerNames[i] == ""){
-            chooseButton.innerText = `Join as Player ${i+1}`;
-        }else{
-            chooseButton.innerText = `Claimed by ${gameState.claimedHandPlayerNames[i]}`;
-            chooseButton.disabled = true;
+    if(isHost){
+        for(var i = 0; i < gameState.numPlayers; i++){
+
+            if(gameState.claimedHandPlayerNames[i] == ""){
+                chooseButtons[i].innerText = `Join as Player ${i+1}`;
+            }else{
+                chooseButtons[i].innerText = `Claimed by ${gameState.claimedHandPlayerNames[i]}`;
+                chooseButtons[i].disabled = true;
+            }
         }
-        chooseButton.addEventListener('click', e => {
-            console.log("Claiming " + e.target.value);
-            playerIndex = e.target.value;
-            claimPlayerNumber(e.target.value);
-        });
-        chooseButton.value = i;
-        document.getElementById("PlayerSelectButtons").append(chooseButton);
+    }else{
+        document.getElementById("PlayerSelectButtons").replaceChildren();
+        for(var i = 0; i < gameState.numPlayers; i++){
+            var chooseButton = document.createElement("button");
+            if(gameState.claimedHandPlayerNames[i] == ""){
+                chooseButton.innerText = `Join as Player ${i+1}`;
+            }else{
+                chooseButton.innerText = `Claimed by ${gameState.claimedHandPlayerNames[i]}`;
+                chooseButton.disabled = true;
+            }
+            chooseButton.addEventListener('click', e => {
+                console.log("Claiming " + e.target.value);
+                playerIndex = e.target.value;
+                claimPlayerNumber(e.target.value);
+            });
+            chooseButton.value = i;
+            document.getElementById("PlayerSelectButtons").append(chooseButton);
+        }
     }
+    
 }
 
 function setupNewGameAsGuest(){
