@@ -1,7 +1,7 @@
 
 //tile formatting variables
 var cornerSize = 10;
-var fontHeight = 15;
+var fontHeight = 52;
 var fontRowLength = 25;
 
 const scoreImages = {}
@@ -72,6 +72,7 @@ class Tile{
             var ctx = canvas.getContext("2d");
 
             ctx.strokeStyle = "black";
+            ctx.lineWidth = squareSize / 100;
             ctx.fillStyle = this.myBackgroundColor;
 
             //switch from Grid measurements to Canvas measurements
@@ -106,7 +107,7 @@ class Tile{
         //draw in the border of the tile
         ctx.fillRect(positionX, positionY, squareSize, squareSize);
         ctx.strokeRect(positionX, positionY, squareSize, squareSize);
-        ctx.font = "13px sans-serif";
+        ctx.font = `${squareSize/10}px sans-serif`;
         
 
         //fill in the corners: Sun, Damp, Shade and Dry in the corners

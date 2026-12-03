@@ -407,6 +407,7 @@ function setupNewGameAsHost(){
     // board.setTile(tileDict[5], 2, 6);
     // board.setTile(tileDict[8], 5, 6);
     // board.setTile(tileDict[12], 4, 6);
+    Host_ProliferateNewGame();
     Host_ProliferateGamestate();
     Host_ProliferateEmptyHandstate();
 }
@@ -454,6 +455,7 @@ function setupNewGameAsGuest(){
     boardCanvas.onclick = onClickBoard;
 
     createHand();
+    tileDict.forEach(tile => {tile.scoreNote = 0});
 
     //setup the "board"
     // board.setTile(new Tile("Fountain", "Starting Position",true, true, true, true), 3, 3);

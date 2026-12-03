@@ -96,6 +96,9 @@ function SetupDataResponse(RemoteConnection){
                 if(isHost) Host_HandleRequest(data);
                 else console.log("A non-host is being requested for data");
                 break;
+            case "NewGame":
+                setupNewGameAsGuest();
+                //then fall into Gamestate
             case "GameState":
                 gameState = data.content;
                 readGameState(gameState);
@@ -168,6 +171,17 @@ function Host_ProliferateGamestate(){
 
     var data = new ResponseData();
     data.type = "GameState";
+    data.content = gameState;
+    data.peer = PeerID;
+
+    sendData(data);
+}
+
+function Host_ProliferateNewGame(){
+    if(!isHost) return;
+
+    var data = new ResponseData();
+    data.type = "NewGame";
     data.content = gameState;
     data.peer = PeerID;
 
