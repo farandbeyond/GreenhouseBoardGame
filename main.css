@@ -79,17 +79,31 @@ main{
     display: inline-block;
     margin: 1%;
 }
-#tileImgDiv{
+#communicationsDiv{
     display: flex;
     align-items: center;
     justify-content: center;
 }
-.tileImg{
-    width: 30%;
-    height: auto;
+#communicationsDiv #tileImg{
+    width: auto;
+    height: 25vh;
     display: inline-block;
     vertical-align: middle;
 }
+#communicationsDiv #chatBox{
+    width: 65%;
+    margin: 5px;
+    padding: 5px;
+    border: 3px solid black;
+    
+    align-self: center;
+    min-height: 0;
+    max-height: 20vh;
+    overflow-y: auto;
+}
+/* #chatBox p{
+     
+} */
 #hands{
     display: inline-grid;
     grid-template-columns: 49% 49%;
