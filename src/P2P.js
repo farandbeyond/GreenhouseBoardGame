@@ -128,6 +128,7 @@ function SetupDataResponse(RemoteConnection){
                 break;
             case "Claim:Seat":
                 gameState.claimedHandPlayerNames[data.content] = getUsername(data.peer);
+                gameState.claimedHandPlayerPeerIDs[data.content] = data.peer;
                 // chooseButtons[data.content].disabled = true;
                 // chooseButtons[data.content].innerText = `Claimed by ${gameState.claimedHandPlayerNames[data.content]}`;
                 // console.log(gameState);
@@ -230,6 +231,7 @@ function UpdateUserName(id, name){
         PeerConnections.get(id).Username = name;
     }
     UpdateConnectedUsers();
+    UpdatePlayerSelectButtons();
 }
 
 //update the list local and remote usernames
@@ -245,6 +247,7 @@ function UpdateConnectedUsers(){
         myString.innerText = value.Username;
         document.getElementById("connectedUsers").appendChild(myString);
     });
+    UpdatePlayerSelectButtons();
 }
 
 function changeName() {

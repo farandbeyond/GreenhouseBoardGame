@@ -55,6 +55,7 @@ class GameState{
 
     activeObjectiveToggles = [];
     claimedHandPlayerNames = [];
+    claimedHandPlayerPeerIDs = [];
 }
 
 var gameState = new GameState();
@@ -328,6 +329,7 @@ function setupNewGameAsHost(){
             hand.draw(handCanvas);
             
             gameState.claimedHandPlayerNames[playerIndex] = Username;
+            gameState.claimedHandPlayerPeerIDs[playerIndex] = PeerID;
 
             // UpdatePlayerSelectButtons();
             updateHandCanvas();
@@ -351,6 +353,7 @@ function setupNewGameAsHost(){
         document.getElementById("PlayerSelectButtons").append(chooseButton);
 
         gameState.claimedHandPlayerNames[i] = "";
+        gameState.claimedHandPlayerPeerIDs[i] = "";
         playerStates[i] = new PlayerState();
         playerStates[i].playerNumber = i;
         playerStates[i].hand = new Board(5,1);
@@ -415,11 +418,11 @@ function setupNewGameAsHost(){
 function UpdatePlayerSelectButtons(){
     if(isHost){
         for(var i = 0; i < gameState.numPlayers; i++){
-
-            if(gameState.claimedHandPlayerNames[i] == ""){
+            if(gameState.claimedHandPlayerPeerIDs[i] == ""){
                 chooseButtons[i].innerText = `Join as Player ${i+1}`;
             }else{
-                chooseButtons[i].innerText = `Claimed by ${gameState.claimedHandPlayerNames[i]}`;
+                var username = gameState.claimedHandPlayerPeerIDs[i] == PeerID ? Username : getUsername(gameState.claimedHandPlayerPeerIDs[i]);
+                chooseButtons[i].innerText = `Claimed by ${username}`;
                 chooseButtons[i].disabled = true;
             }
         }
@@ -427,10 +430,11 @@ function UpdatePlayerSelectButtons(){
         document.getElementById("PlayerSelectButtons").replaceChildren();
         for(var i = 0; i < gameState.numPlayers; i++){
             var chooseButton = document.createElement("button");
-            if(gameState.claimedHandPlayerNames[i] == ""){
+            if(gameState.claimedHandPlayerPeerIDs[i] == ""){
                 chooseButton.innerText = `Join as Player ${i+1}`;
             }else{
-                chooseButton.innerText = `Claimed by ${gameState.claimedHandPlayerNames[i]}`;
+                var username = gameState.claimedHandPlayerPeerIDs[i] == PeerID ? Username : getUsername(gameState.claimedHandPlayerPeerIDs[i]);
+                chooseButton.innerText = `Claimed by ${username}`;
                 chooseButton.disabled = true;
             }
             chooseButton.addEventListener('click', e => {
@@ -442,7 +446,6 @@ function UpdatePlayerSelectButtons(){
             document.getElementById("PlayerSelectButtons").append(chooseButton);
         }
     }
-    
 }
 
 function setupNewGameAsGuest(){
